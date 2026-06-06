@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>JeetGuru</title>
+<meta name="theme-color" content="#10b981"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="JeetGuru"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="India ka #1 Free Trading Community"/>
+<link id="apl" rel="apple-touch-icon"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overscroll-behavior:none}
+#spl{position:fixed;inset:0;background:linear-gradient(135deg,#10b981,#059669);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .7s ease}
+#spl.out{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="spl">
+  <canvas id="splC" width="110" height="110" style="border-radius:24px;box-shadow:0 12px 40px rgba(0,0,0,.25)"></canvas>
+  <div style="color:#fff;font-size:30px;font-weight:900;margin-top:20px;letter-spacing:-1px">JeetGuru</div>
+  <div style="color:rgba(255,255,255,.75);font-size:14px;margin-top:8px">India ka #1 Trading Community</div>
+  <div style="margin-top:28px;display:flex;gap:8px">
+    <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.9);animation:dot 1.2s .0s infinite alternate"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.9);animation:dot 1.2s .2s infinite alternate"></div>
+    <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.9);animation:dot 1.2s .4s infinite alternate"></div>
+  </div>
+</div>
+<style>@keyframes dot{from{opacity:.3;transform:scale(.8)}to{opacity:1;transform:scale(1.1)}}</style>
+
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+const {useState,useEffect}=React;
+const AB="https://ekyc.aliceblueonline.com/?source=NDEL1200";
+const APW="jeetguru@admin";
+const SCAP=10000,TCAP=10000000;
+const TABS=[{id:"home",l:"Home",i:"🏠"},{id:"checklist",l:"Checklist",i:"📋"},{id:"journal",l:"Journal",i:"📔"},{id:"videos",l:"Videos",i:"🎬"},{id:"journey",l:"Journey",i:"🚀"}];
+const PCL=[{id:0,t:"Market trend check kiya?",i:"📈",r:"Rule #1",d:"Trend ke against kabhi trade mat karo"},{id:1,t:"Stop Loss fix kar liya?",i:"🛑",r:"Rule #2",d:"Bina SL ke trade = gambling"},{id:2,t:"Risk sirf 1% hai capital ka?",i:"🛡️",r:"Rule #3",d:"1% se zyada risk = account blow"},{id:3,t:"Aaj ki news check kar li?",i:"📰",r:"Rule #4",d:"Event days mein avoid karo"},{id:4,t:"Trade ka reason clear hai?",i:"🎯",r:"Rule #5",d:"Bina plan ke enter mat karo"}];
+const ACL=[{id:0,t:"Har trade journal mein likha?",i:"📔",r:"Rule #1",d:"Record nahi = growth nahi"},{id:1,t:"Entry exit reason note kiya?",i:"✍️",r:"Rule #2",d:"Reason likhne se pattern samajh aata hai"},{id:2,t:"Kya galat hua — note kiya?",i:"❌",r:"Rule #3",d:"Same mistake repeat = serious problem"},{id:3,t:"Emotions kaisi thi?",i:"🧘",r:"Rule #4",d:"Psychology samajhna zaroori hai"},{id:4,t:"Kal ka plan ready?",i:"🗓️",r:"Rule #5",d:"Preparation se consistency aati hai"}];
+const DFV=[{id:"f1",title:"Trading mein 90% log kyon fail?",duration:"11:24",icon:"🔥",color:"#ef4444",youtubeId:"dQw4w9WgXcQ",desc:"Yeh video dekho.",free:true}];
+const DPV=[{id:"p1",title:"Market Structure Masterclass",duration:"28:14",level:"Beginner",icon:"📊",color:"#10b981",youtubeId:"dQw4w9WgXcQ",desc:"Market kaise move karta hai."}];
+const SLT=[{id:1,date:"2026-06-02",day:21,stock:"NIFTY",type:"BUY",entry:24200,exit:24380,qty:1,sl:24050,pnl:180,notes:"Breakout",open:false},{id:2,date:"2026-06-04",day:22,stock:"NIFTY",type:"BUY",entry:24500,exit:24650,qty:1,sl:24350,pnl:150,notes:"Gap up",open:false},{id:3,date:"2026-06-06",day:23,stock:"NIFTY",type:"BUY",entry:24600,exit:null,qty:2,sl:24450,pnl:null,notes:"Running",open:true}];
+const SMT=[{id:1,date:"2026-06-04",stock:"NIFTY",type:"BUY",entry:24500,exit:24650,qty:1,sl:24350,pnl:150,notes:"Follow",open:false}];
+const ICS=["🔥","📊","🛡️","🎯","🧠","🚀","📈","💡","⚡","🏆"];
+const CLS=["#ef4444","#f59e0b","#10b981","#3b82f6","#818cf8","#f97316"];
+const LVS=["Beginner","Intermediate","Advanced"];
+const ls={get:(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch{return f}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const eYT=url=>{if(!url)return"";const ps=[/youtube\.com\/watch\?v=([^&\s]+)/,/youtu\.be\/([^?\s]+)/,/youtube\.com\/shorts\/([^?\s]+)/];for(const p of ps){const m=url.match(p);if(m)return m[1];}return/^[a-zA-Z0-9_-]{11}$/.test(url.trim())?url.trim():"";};
+const fmt=n=>n==null?"Open":n>=0?`+₹${n}`:`-₹${Math.abs(n)}`;
+const fmtN=n=>n==null?"—":n>=0?`+₹${n.toLocaleString()}`:`-₹${Math.abs(n).toLocaleString()}`;
+const TD=new Date().toISOString().split("T")[0];
+
+function App(){
+  const [tab,setTab]=useState("home");
+  const [demo,setDemo]=useState(false);
+  const [mem,setMem]=useState(()=>ls.get("jg_mem",false));
+  const [adm,setAdm]=useState(()=>ls.get("jg_adm",false));
+  const [seats,setSeats]=useState(257);
+  const [pulse,setPulse]=useState(false);
+  const isToday=ls.get("jg_cld","")=== TD;
+  const [preC,setPreC]=useState(()=>isToday?ls.get("jg_pre",[]):[]);
+  const [aftC,setAftC]=useState(()=>isToday?ls.get("jg_aft",[]):[]);
+  const [preSub,setPreSub]=useState(()=>isToday?ls.get("jg_ps",false):false);
+  const [aftSub,setAftSub]=useState(()=>isToday?ls.get("jg_as",false):false);
+  const [myT,setMyT]=useState(()=>ls.get("jg_myT",SMT));
+  const [liveT,setLiveT]=useState(()=>ls.get("jg_lT",SLT));
+  const [freeV,setFreeV]=useState(()=>ls.get("jg_fV",DFV));
+  const [premV,setPremV]=useState(()=>ls.get("jg_pV",DPV));
+  const [cap,setCap]=useState(()=>ls.get("jg_cap",100000));
+  const [streak,setStreak]=useState(()=>ls.get("jg_str",7));
+  const [jMod,setJMod]=useState(false);
+  const [jStep,setJStep]=useState("steps");
+  const [sc,setSc]=useState(false);[tc,setTc]=useState(false);
+  const [aMod,setAMod]=useState(false);
+  const [aPw,setAPw]=useState("");[aErr,setAErr]=useState("");
+  const [toast,setToast]=useState(null);
+  const [playing,setPlaying]=useState(null);
+  const [clTab,setClTab]=useState("pre");
+  const [rPct,setRPct]=useState(1);[ep,setEp]=useState("");[slp,setSlp]=useState("");[showRC,setShowRC]=useState(false);
+  const [jTab,setJTab]=useState("live");[adV,setAdV]=useState("trades");[selDay,setSelDay]=useState(null);
+  const [showAT,setShowAT]=useState(false);[showALT,setShowALT]=useState(false);
+  const [newT,setNewT]=useState({stock:"",type:"BUY",entry:"",exit:"",sl:"",qty:"",notes:""});
+  const [newLT,setNewLT]=useState({stock:"",type:"BUY",entry:"",exit:"",sl:"",qty:"",notes:"",day:""});
+  const [editT,setEditT]=useState(null);[delT,setDelT]=useState(null);
+  const [showAV,setShowAV]=useState(false);
+  const [vF,setVF]=useState({title:"",url:"",duration:"",desc:"",icon:"🔥",color:"#ef4444",level:"Beginner",free:false});
+  const [editV,setEditV]=useState(null);[delV,setDelV]=useState(null);[vErr,setVErr]=useState("");
+
+  useEffect(()=>ls.set("jg_mem",mem),[mem]);
+  useEffect(()=>ls.set("jg_adm",adm),[adm]);
+  useEffect(()=>ls.set("jg_myT",myT),[myT]);
+  useEffect(()=>ls.set("jg_lT",liveT),[liveT]);
+  useEffect(()=>ls.set("jg_fV",freeV),[freeV]);
+  useEffect(()=>ls.set("jg_pV",premV),[premV]);
+  useEffect(()=>ls.set("jg_cap",cap),[cap]);
+  useEffect(()=>ls.set("jg_str",streak),[streak]);
+  useEffect(()=>{ls.set("jg_pre",preC);ls.set("jg_cld",TD)},[preC]);
+  useEffect(()=>ls.set("jg_aft",aftC),[aftC]);
+  useEffect(()=>ls.set("jg_ps",preSub),[preSub]);
+  useEffect(()=>ls.set("jg_as",aftSub),[aftSub]);
+  useEffect(()=>{const t=setInterval(()=>setPulse(p=>!p),1200);return()=>clearInterval(t)},[]);
+  useEffect(()=>{const t=setInterval(()=>setSeats(s=>s>0?s-Math.floor(Math.random()*2):0),9000);return()=>clearInterval(t)},[]);
+
+  const shT=(msg,type="success")=>{setToast({msg,type});setTimeout(()=>setToast(null),2500)};
+  const eff=mem||demo;
+  const cMy=myT.filter(t=>!t.open&&t.pnl!=null);
+  const tMP=cMy.reduce((s,t)=>s+t.pnl,0);
+  const myWR=cMy.length?Math.round(cMy.filter(t=>t.pnl>0).length/cMy.length*100):0;
+  const oMy=myT.filter(t=>t.open);
+  const cLive=liveT.filter(t=>!t.open&&t.pnl!=null);
+  const tLP=cLive.reduce((s,t)=>s+t.pnl,0);
+  const lWR=cLive.length?Math.round(cLive.filter(t=>t.pnl>0).length/cLive.length*100):0;
+  const curC=SCAP+tLP,cGr=(((curC-SCAP)/SCAP)*100).toFixed(1),cPct=(curC/TCAP)*100;
+  const mDay=liveT.length>0?Math.max(...liveT.map(t=>t.day||0)):0;
+  const rAmt=(cap*rPct)/100,slD=Math.abs((parseFloat(ep)||0)-(parseFloat(slp)||0)),sugQ=slD>0?Math.floor(rAmt/slD):0;
+  const byD=liveT.reduce((a,t)=>{if(!a[t.date])a[t.date]=[];a[t.date].push(t);return a},{});
+  const sD=Object.keys(byD).sort((a,b)=>b.localeCompare(a));
+  const fPct=((5000-seats)/5000*100);
+  const calP=t=>{if(!t.exit)return null;const p=t.type==="BUY"?(parseFloat(t.exit)-parseFloat(t.entry))*parseInt(t.qty):(parseFloat(t.entry)-parseFloat(t.exit))*parseInt(t.qty);return Math.round(p)};
+  const cHist=()=>{const s=Object.keys(byD).sort((a,b)=>a.localeCompare(b));let c=SCAP;return s.map(d=>{const dp=byD[d].filter(t=>t.pnl!=null).reduce((s,t)=>s+t.pnl,0);c+=dp;return{date:d,dn:byD[d][0]?.day||"?",pnl:dp,cap:c}})};
+
+  const S={
+    card:{background:"#fff",borderRadius:18,padding:16,border:"1px solid #e2e8f0",marginBottom:12,boxShadow:"0 1px 4px rgba(0,0,0,.06)"},
+    inp:{width:"100%",background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:10,padding:"10px 12px",color:"#1e293b",fontSize:13,boxSizing:"border-box",outline:"none"},
+    gB:{background:"linear-gradient(135deg,#10b981,#059669)",border:"none",borderRadius:12,padding:"14px 0",color:"#fff",fontWeight:900,fontSize:15,cursor:"pointer",width:"100%"},
+    bB:{background:"linear-gradient(135deg,#3b82f6,#1d4ed8)",border:"none",borderRadius:12,padding:"14px 0",color:"#fff",fontWeight:900,fontSize:15,cursor:"pointer",width:"100%"},
+    rB:{background:"linear-gradient(135deg,#ef4444,#dc2626)",border:"none",borderRadius:12,padding:"14px 0",color:"#fff",fontWeight:900,fontSize:15,cursor:"pointer",width:"100%"},
+    tag:c=>({fontSize:10,fontWeight:700,padding:"2px 8px",borderRadius:20,background:`${c}18`,color:c,display:"inline-block",border:`1px solid ${c}30`}),
+  };
+
+  const saveV=()=>{
+    if(!vF.title.trim()){setVErr("Title daalo!");return;}
+    const id=eYT(vF.url);if(!id){setVErr("Sahi YouTube link daalo");return;}
+    setVErr("");
+    const v={id:editV?.id||`v${Date.now()}`,title:vF.title.trim(),youtubeId:id,duration:vF.duration||"—",desc:vF.desc,icon:vF.icon,color:vF.color,level:vF.level,free:vF.free};
+    if(vF.free)setFreeV(p=>editV?p.map(x=>x.id===editV.id?v:x):[...p,v]);
+    else setPremV(p=>editV?p.map(x=>x.id===editV.id?v:x):[...p,v]);
+    setShowAV(false);setEditV(null);setVF({title:"",url:"",duration:"",desc:"",icon:"🔥",color:"#ef4444",level:"Beginner",free:false});
+    shT(editV?"Video updated! ✅":"Video add ho gaya! 🎬");
+  };
+  const aLogin=()=>{if(aPw===APW){setAdm(true);setAMod(false);setAPw("");setAErr("");setTab("journey");setJTab("admin");shT("Admin access! 🔐");}else setAErr("Galat password!")};
+
+  // Trade Form
+  const TF=({t,st,onS,onC,isA=false,isE=false})=>(
+    <div style={{...S.card,border:`1px solid ${isE?"#f59e0b40":"#10b98140"}`,background:isE?"#fffbeb":"#f0fdf4"}}>
+      <div style={{fontSize:13,fontWeight:700,color:isE?"#d97706":"#059669",marginBottom:12}}>{isE?"✏️ Edit":"✏️ New Trade"}</div>
+      {[{l:"Stock",k:"stock",p:"NIFTY..."},{l:"Entry",k:"entry",p:"24500",n:1},{l:"SL",k:"sl",p:"24350",n:1},{l:"Exit(khali=open)",k:"exit",p:"24650",n:1},{l:"Qty",k:"qty",p:"1",n:1},...(isA?[{l:"Day No.",k:"day",p:`${mDay+1}`,n:1}]:[]),{l:"Notes",k:"notes",p:"Reason..."}].map(f=>(
+        <div key={f.k} style={{marginBottom:9}}>
+          <div style={{fontSize:11,color:"#64748b",marginBottom:3}}>{f.l}</div>
+          <input type={f.n?"number":"text"} placeholder={f.p} value={t[f.k]||""} onChange={e=>st(p=>({...p,[f.k]:e.target.value}))} style={S.inp}/>
+        </div>
+      ))}
+      <div style={{display:"flex",gap:8,marginBottom:10}}>
+        {["BUY","SELL"].map(tp=><button key={tp} onClick={()=>st(p=>({...p,type:tp}))} style={{flex:1,background:t.type===tp?(tp==="BUY"?"#10b981":"#ef4444"):"#f1f5f9",border:`1px solid ${t.type===tp?(tp==="BUY"?"#10b981":"#ef4444"):"#e2e8f0"}`,borderRadius:10,padding:10,color:t.type===tp?"#fff":"#94a3b8",fontWeight:700,cursor:"pointer"}}>{tp}</button>)}
+      </div>
+      <div style={{display:"flex",gap:8}}>
+        <button onClick={onS} style={{...S.gB,flex:2,padding:"12px 0",fontSize:13}}>{isE?"Update ✓":"Save ✓"}</button>
+        <button onClick={onC} style={{flex:1,background:"#f1f5f9",border:"1px solid #e2e8f0",borderRadius:12,padding:"12px 0",color:"#64748b",cursor:"pointer",fontWeight:700,fontSize:13}}>Cancel</button>
+      </div>
+    </div>
+  );
+
+  // Trade Card
+  const TC=({t,onE,onD})=>(
+    <div style={{...S.card,border:`1px solid ${t.open?"#f59e0b30":t.pnl>=0?"#10b98130":"#ef444430"}`,background:t.open?"#fffbeb":t.pnl!=null&&t.pnl<0?"#fff5f5":"#f0fdf4"}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+        <div style={{flex:1}}>
+          <div style={{display:"flex",gap:6,marginBottom:4,alignItems:"center",flexWrap:"wrap"}}>
+            <span style={{fontSize:15,fontWeight:800}}>{t.stock}</span>
+            <span style={S.tag(t.type==="BUY"?"#10b981":"#ef4444")}>{t.type}</span>
+            {t.open&&<span style={S.tag("#f59e0b")}>OPEN</span>}
+            {t.day&&<span style={S.tag("#3b82f6")}>Day {t.day}</span>}
+          </div>
+          <div style={{fontSize:11,color:"#94a3b8"}}>{t.date} · ₹{t.entry}{t.exit?`→₹${t.exit}`:""} · Qty:{t.qty}{t.sl?` · SL:₹${t.sl}`:" · ⚠️"}</div>
+          {t.notes&&<div style={{fontSize:11,color:"#6366f1",marginTop:3}}>💬 {t.notes}</div>}
+        </div>
+        <div style={{display:"flex",flexDirection:"column",alignItems:"flex-end",gap:6}}>
+          {!t.open&&<div style={{fontSize:17,fontWeight:800,color:t.pnl>=0?"#10b981":"#ef4444"}}>{fmt(t.pnl)}</div>}
+          {(onE||onD)&&<div style={{display:"flex",gap:5}}>
+            {onE&&<button onClick={()=>onE(t)} style={{background:"#fffbeb",border:"1px solid #f59e0b40",borderRadius:7,padding:"3px 7px",color:"#d97706",fontSize:10,cursor:"pointer"}}>✏️</button>}
+            {onD&&<button onClick={()=>setDelT(t.id)} style={{background:"#fff5f5",border:"1px solid #ef444430",borderRadius:7,padding:"3px 7px",color:"#ef4444",fontSize:10,cursor:"pointer"}}>🗑</button>}
+          </div>}
+        </div>
+      </div>
+    </div>
+  );
+
+  // HOME
+  const Home=()=>(
+    <div>
+      {demo&&<div style={{background:"linear-gradient(135deg,#7c3aed,#4f46e5)",borderRadius:14,padding:"10px 14px",marginBottom:12,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <span style={{fontSize:12,fontWeight:700,color:"#fff"}}>👁️ Demo Mode</span>
+        <button onClick={()=>setDemo(false)} style={{background:"#ffffff22",border:"1px solid #ffffff44",borderRadius:8,padding:"4px 10px",color:"#fff",fontSize:11,cursor:"pointer"}}>Exit</button>
+      </div>}
+      {!eff?<div>
+        <div style={{background:pulse?"linear-gradient(135deg,#fef2f2,#fee2e2)":"linear-gradient(135deg,#fee2e2,#fef2f2)",borderRadius:16,padding:"14px 16px",marginBottom:14,border:"1px solid #fca5a5",transition:"background .5s"}}>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+            <span style={{fontSize:22}}>🔴</span>
+            <div><div style={{fontSize:15,fontWeight:900,color:"#dc2626"}}>SIRF {seats} SEATS BACHI HAIN!</div><div style={{fontSize:11,color:"#ef4444"}}>5,000 member limit</div></div>
+          </div>
+          <div style={{height:8,background:"#fecaca",borderRadius:4}}><div style={{height:"100%",borderRadius:4,background:"linear-gradient(90deg,#ef4444,#f97316)",width:`${fPct}%`,transition:"width 1s"}}/></div>
+          <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}><span style={{fontSize:10,color:"#ef4444"}}>{Math.round(fPct)}% full</span><span style={{fontSize:10,color:"#ef4444"}}>{seats} remaining</span></div>
+        </div>
+        <div style={{...S.card,border:"1px solid #bbf7d0",padding:0,overflow:"hidden"}}>
+          <div style={{height:4,background:"linear-gradient(90deg,#10b981,#818cf8,#f59e0b,#ef4444)"}}/>
+          <div style={{padding:"20px 18px"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
+              <div style={{width:52,height:52,borderRadius:16,background:"linear-gradient(135deg,#10b981,#059669)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:26}}>🏆</div>
+              <div><div style={{fontSize:22,fontWeight:900,color:"#059669"}}>JeetGuru</div><div style={{fontSize:12,color:"#94a3b8"}}>India ka #1 Free Trading Community</div></div>
+              <div style={{marginLeft:"auto",textAlign:"right"}}><div style={{fontSize:10,color:"#94a3b8",textDecoration:"line-through"}}>₹2,999/yr</div><div style={{fontSize:22,fontWeight:900,color:"#059669"}}>FREE</div></div>
+            </div>
+            {[{i:"📋",l:"Pre + After Checklist"},{i:"📔",l:"Trade Journal"},{i:"🎬",l:"Free + Premium Videos"},{i:"🚀",l:"Live Journey Dashboard"},{i:"🧮",l:"Risk Calculator"}].map((b,idx)=>(
+              <div key={idx} style={{display:"flex",gap:12,padding:"10px 12px",background:"#10b98108",borderRadius:12,border:"1px solid #10b98125",marginBottom:8}}>
+                <span style={{fontSize:20}}>{b.i}</span><span style={{flex:1,fontSize:13,fontWeight:700,color:"#059669"}}>{b.l}</span><span style={{color:"#10b981"}}>✓</span>
+              </div>
+            ))}
+            <button onClick={()=>setJMod(true)} style={{...S.gB,marginTop:8}}>🚀 FREE Join Karo — Alice Blue Se</button>
+            <div style={{textAlign:"center",marginTop:10,fontSize:11,color:"#94a3b8"}}>Sirf {seats} seats · Koi fee nahi</div>
+          </div>
+        </div>
+      </div>:<div>
+        <div style={{...S.card,background:"linear-gradient(135deg,#f0fdf4,#fff)",border:"1px solid #bbf7d0"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+            <div><div style={{fontSize:13,fontWeight:800,color:"#059669"}}>🏆 MEMBER</div><div style={{fontSize:11,color:"#94a3b8"}}>🔥 {streak} din streak</div></div>
+            <div style={{textAlign:"right"}}><div style={{fontSize:11,color:"#94a3b8"}}>Checklist</div><div style={{fontSize:13,fontWeight:800,color:preSub?"#059669":"#d97706"}}>{preSub?"✅ Done!":"⚠️ Pending"}</div></div>
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+            {[{l:"My P&L",v:fmt(tMP),c:tMP>=0?"#059669":"#ef4444"},{l:"Win %",v:`${myWR}%`,c:"#d97706"},{l:"Open",v:oMy.length,c:"#818cf8"}].map((s,i)=>(
+              <div key={i} style={{background:"#fff",borderRadius:12,padding:"10px 8px",textAlign:"center",border:"1px solid #e2e8f0"}}><div style={{fontSize:18,fontWeight:800,color:s.c}}>{s.v}</div><div style={{fontSize:10,color:"#94a3b8",marginTop:2}}>{s.l}</div></div>
+            ))}
+          </div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:12}}>
+          {[{i:"📋",l:"Checklist",t:"checklist",c:"#10b981",bg:"#f0fdf4",b:"#bbf7d0"},{i:"📔",l:"Journal",t:"journal",c:"#818cf8",bg:"#
